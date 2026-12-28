@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>MSMS — My Stuff Management System</title>
+
+  <!-- Modular CSS -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- Global Loading / Render Cold-Start Banner -->
+  <div id="loading-banner" class="loading-banner is-hidden">
+    <span class="loading-banner__spinner"></span>
+    <span id="loading-text" class="loading-banner__text">Connecting to MSMS...</span>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: AUTHENTICATION (Login / Create Account)
+       ========================================================= -->
+  <section id="auth-view" class="view view--auth">
+    <div class="auth-card">
+      <header class="auth-card__header">
+        <span class="auth-card__badge">MSMS</span>
+        <h1 class="auth-card__title">My Stuff Management System</h1>
+        <p class="auth-card__subtitle">Every coin gets a purpose before it gets spent.</p>
+      </header>
+
+      <!-- Mode Toggle -->
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="auth-tabs__btn auth-tabs__btn--active" data-mode="login">Log In</button>
+        <button type="button" id="tab-register" class="auth-tabs__btn" data-mode="register">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="form">
+        <div class="form__group">
+          <label for="auth-username" class="form__label">Username</label>
+          <input type="text" id="auth-username" name="username" class="form__input" placeholder="e.g. alex" required autocomplete="username" />
+        </div>
+
+        <div class="form__group">
+          <label for="auth-password" class="form__label">Password</label>
+          <input type="password" id="auth-password" name="password" class="form__input" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <p id="auth-error" class="form__error is-hidden"></p>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn--primary btn--full">
+          Log In to MSMS
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 2: MAIN DASHBOARD (Home Screen)
+       ========================================================= -->
+  <section id="vault-view" class="view view--dashboard is-hidden">
+    
+    <!-- Top Header (No Combined Totals) -->
+    <header class="dashboard-header">
+      <div class="dashboard-header__top">
+        <div>
+          <span class="dashboard-header__greeting">MSMS &bull; <strong id="user-display-name">Owner</strong></span>
+          <h1 class="dashboard-header__title">My Stuff List</h1>
+        </div>
+        <button type="button" id="logout-btn" class="btn-outline" aria-label="Log out" title="Log out">
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Thumb-Friendly Actions -->
+    <div class="action-bar">
+      <button type="button" id="open-deposit-btn" class="btn btn--primary">
+        + Deposit Cash
+      </button>
+      <button type="button" id="open-item-btn" class="btn btn--secondary">
+        + Add Stuff
+      </button>
+    </div>
+
+    <!-- Navigation Filter Tabs -->
+    <nav class="filter-tabs" aria-label="MSMS sections">
+      <button type="button" class="filter-tabs__btn filter-tabs__btn--active" data-tab="active">
+        Active (<span id="count-active">0</span>)
+      </button>
+      <button type="button" class="filter-tabs__btn" data-tab="ready">
+        Ready to Buy (<span id="count-ready">0</span>)
+      </button>
+      <button type="button" class="filter-tabs__btn" data-tab="history">
+        History
+      </button>
+    </nav>
+
+    <!-- Sort Control Bar (Hidden on History Tab) -->
+    <div id="sort-bar" class="sort-bar">
+      <label for="sort-select" class="sort-bar__label">Sort stuff by:</label>
+      <select id="sort-select" class="sort-bar__select">
+        <option value="amount-asc" selected>Amount: Lowest to Highest</option>
+        <option value="amount-desc">Amount: Highest to Lowest</option>
+        <option value="date-desc">Date: Newest First</option>
+        <option value="date-asc">Date: Oldest First</option>
+      </select>
+    </div>
+
+    <!-- Dynamic Content Area -->
+    <main class="dashboard-content">
+      <!-- Active & Ready Item Cards Container -->
+      <div id="items-list" class="stuff-list">
+        <!-- Rendered dynamically by js/ui.js -->
+      </div>
+
+      <!-- Deposit History Container -->
+      <div id="history-list" class="history-list is-hidden">
+        <!-- Rendered dynamically by js/ui.js -->
+      </div>
+
+      <!-- Empty State Message -->
+      <div id="empty-state" class="empty-state is-hidden">
+        <p id="empty-state-message" class="empty-state__text">No stuff listed yet. Tap "+ Add Stuff" to add your first item!</p>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       MODAL 1: SMART DEPOSIT & ALLOCATION SHEET
+       ========================================================= -->
+  <dialog id="deposit-modal" class="modal">
+    <div class="modal__box">
+      <header class="modal__header">
+        <h2 class="modal__title">Deposit Physical Cash</h2>
+        <button type="button" class="modal__close" data-close-modal="deposit-modal" aria-label="Close">&times;</button>
+      </header>
+
+      <div class="modal__body">
+        <div class="form__group">
+          <label for="deposit-amount" class="form__label">How much cash are you locking away? (UGX)</label>
+          <input type="number" id="deposit-amount" class="form__input" inputmode="numeric" min="1" step="any" placeholder="e.g. 2000" />
+        </div>
+
+        <!-- Live Smart Suggestion Highlight -->
+        <div id="suggestion-box" class="suggestion-card is-hidden">
+          <span class="suggestion-card__badge">MSMS Suggestion</span>
+          <h3 id="suggested-item-name" class="suggestion-card__title">Basin</h3>
+          <p id="suggested-item-impact" class="suggestion-card__impact">
+            Covers 0% &rarr; 13.3% (2,000 / 15,000 UGX)
+          </p>
+          <button type="button" id="confirm-suggestion-btn" class="btn btn--primary btn--full">
+            Put Money Here
+          </button>
+        </div>
+
+        <!-- Manual Override Options -->
+        <div id="override-section" class="override-section is-hidden">
+          <h4 class="override-section__heading">Or assign it to other stuff manually:</h4>
+          <div id="override-list" class="override-list">
+            <!-- Live percentage previews rendered by js/ui.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 2: ADD / EDIT STUFF FORM
+       ========================================================= -->
+  <dialog id="item-modal" class="modal">
+    <div class="modal__box">
+      <header class="modal__header">
+        <h2 id="item-modal-title" class="modal__title">Add Stuff</h2>
+        <button type="button" class="modal__close" data-close-modal="item-modal" aria-label="Close">&times;</button>
+      </header>
+
+      <form id="item-form" class="modal__body form">
+        <input type="hidden" id="item-id" />
+
+        <div class="form__group">
+          <label for="item-name" class="form__label">Item Name</label>
+          <input type="text" id="item-name" class="form__input" placeholder="e.g. Spoons, Basin, Mattress" required />
+        </div>
+
+        <div class="form__row">
+          <div class="form__group">
+            <label for="item-unit-price" class="form__label">Unit Price (UGX)</label>
+            <input type="number" id="item-unit-price" class="form__input" inputmode="numeric" min="1" step="any" placeholder="e.g. 500" required />
+          </div>
+
+          <div class="form__group">
+            <label for="item-quantity" class="form__label">Quantity</label>
+            <input type="number" id="item-quantity" class="form__input" inputmode="numeric" min="1" step="1" value="1" required />
+          </div>
+        </div>
+
+        <!-- Live Total Calculation Preview -->
+        <div class="total-preview">
+          <span class="total-preview__label">Total Cost:</span>
+          <strong class="total-preview__value"><span id="item-total-preview">0</span> UGX</strong>
+        </div>
+
+        <button type="submit" id="save-item-btn" class="btn btn--primary btn--full">
+          Save to MSMS
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Main Entry Module -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
