@@ -1,15 +1,20 @@
-// libsql://msms-db-padhox.aws-eu-central-1.turso.io
-// eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTg0Njc2OTIsImlkIjoiMDFhMmJkMDQtZDMwMS03OTg1LTg5OTUtNzcwZjBjY2FlYWUwIiwia2lkIjoiVTlQMldIMndvNGs2ZjRYbFRTMGVPWFZ5dVR2Z0pKZTJzSmRFRFRSdUV1byIsInJpZCI6ImVmYjUxODNlLTBlNTYtNDZjMC05YzQxLWNiNTIyNGI2YjBhNiJ9.wPkbiL49qDIOXpyw_P7L3NUv-zZpdeWsRD5Pqu1iceyrFnF7WRbMoJtWEqE6575Y8PiQ6NraiHDJIcqJM86bAw
-
 /* ==========================================================================
    MSMS — API & Data Adapter Module (js/api.js)
    Handles server communication with Render + Turso, plus a localStorage mode
    so you can test MSMS immediately before deploying your backend.
    ========================================================================== */
 
-// Flip to `false` once your Render backend is deployed
+// Flip to `false` so MSMS uses your real database instead of browser localStorage
 const USE_LOCAL_STORAGE = false;
-const API_BASE_URL = 'http://localhost:5000/api';
+
+const isLocalhost =
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1';
+
+const RENDER_SERVICE = 'msms-backend-3n6z';
+const API_BASE_URL = isLocalhost
+  ? 'http://localhost:5000/api'
+  : `https://${RENDER_SERVICE}about:sanitized`;
 
 const SESSION_KEY = 'msms_session';
 const LOCAL_DB_KEY = 'msms_local_db';
