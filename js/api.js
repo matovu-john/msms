@@ -14,7 +14,7 @@ const isLocalhost =
 const RENDER_SERVICE = 'msms-backend-3n6z';
 const API_BASE_URL = isLocalhost
   ? 'http://localhost:5000/api'
-  : `https://${RENDER_SERVICE}/api`;
+  : `https://${RENDER_SERVICE}.onrender.com/api`;
 
 const SESSION_KEY = 'msms_session';
 const LOCAL_DB_KEY = 'msms_local_db';
